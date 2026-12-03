@@ -7,14 +7,15 @@
     "beforeBuildCommand": "npm run build",
     "frontendDist": "../dist",
     "beforeDevCommand": "npm run dev",
-    "devUrl": "http://localhost:53001"
+    "devUrl": "http://localhost:5401"
   },
   "app": {
     "windows": [
       {
-        "title": "Типы аккумуляторов",
+        "title": "РўРёРїС‹ Р°РєРєСѓРјСѓР»СЏС‚РѕСЂРѕРІ",
         "width": 1000,
-        "height": 800
+        "height": 800,
+        "visible": false
       }
     ],
     "security": {

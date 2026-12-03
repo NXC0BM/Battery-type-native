@@ -4,9 +4,9 @@ export default defineConfig({
   base: "./",
   plugins: [react()],
   server: {
-    port: 53001,
+    port: 5401,
     host: true,
-    proxy: { "/api": { target: "http://127.0.0.1:53000", changeOrigin: true } },
+    proxy: { "/api": { target: "http://127.0.0.1:5400", changeOrigin: true } },
   },
   worker: { format: "es" },
 });

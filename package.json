@@ -2,13 +2,13 @@
   "name": "battery_type-native",
   "private": true,
   "version": "0.1.0",
-  "description": "Гостевой каталог аккумуляторов Tauri + CLIP",
+  "description": "Р“РѕСЃС‚РµРІРѕР№ РєР°С‚Р°Р»РѕРі Р°РєРєСѓРјСѓР»СЏС‚РѕСЂРѕРІ Tauri + CLIP",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "api:generate": "swagger-typescript-api generate -p http://127.0.0.1:53000/api/docs-json -o src/modules/generated -n BatteryTypeApi.ts --axios",
+    "api:generate": "swagger-typescript-api generate -p http://127.0.0.1:5400/api/docs-json -o src/modules/generated -n BatteryTypeApi.ts --axios",
     "tauri": "tauri",
     "native:build": "tauri build --no-bundle"
   },

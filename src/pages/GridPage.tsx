@@ -7,6 +7,7 @@ import {
   batteryTypeError,
   isMock,
   isNative,
+  labStage,
 } from "../modules/batteryApi";
 import { BatteryCard } from "../components/BatteryCard";
 import { CapacityFilter } from "../components/CapacityFilter";
@@ -25,6 +26,7 @@ export default function GridPage() {
     [items, setItems] = useState<BatteryType[]>([]),
     [visual, setVisual] = useState<BatteryType[] | null>(null),
     [loadedScope, setLoadedScope] = useState(""),
+    [offlineMock, setOfflineMock] = useState(false),
     [total, setTotal] = useState(0),
     [loading, load] = useState(false),
     [error, fail] = useState(""),
@@ -40,6 +42,7 @@ export default function GridPage() {
       .then((r) => {
         if (active) {
           setItems(r.items);
+          setOfflineMock(r.source === "mock");
           setLoadedScope(`${minCapacity}:${page}:${refresh}`);
           setTotal(r.total);
         }
@@ -53,7 +56,7 @@ export default function GridPage() {
     return () => {
       active = false;
     };
-  }, [minCapacity, page, refresh]);
+  }, [minCapacity, page, refresh, user?.id]);
   async function remove(id: number) {
     try {
       await api.delete("/battery_type/" + id);
@@ -79,13 +82,14 @@ export default function GridPage() {
           update((i) => i + 1);
         }}
       />
-      <BatteryTypeImageSearch
+      {labStage >= 8 && <BatteryTypeImageSearch
         key={`${minCapacity}:${page}:${refresh}`}
         items={items}
-        disabled={loading || loadedScope !== `${minCapacity}:${page}:${refresh}`}
+        disabled={offlineMock || loading || loadedScope !== `${minCapacity}:${page}:${refresh}`}
         onResults={setVisual}
-      />
+      />}
       <button onClick={() => update((i) => i + 1)}>Обновить каталог</button>
+      {offlineMock && !isMock && <p role="status">Сервер недоступен. Показаны демонстрационные данные только для просмотра.</p>}
       {error && <p role="alert">{error}</p>}
       {loading ? (
         <p>Загрузка…</p>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BATTERY_TYPES_MOCK } from "../modules/mock";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   BatteryType,
@@ -7,6 +8,7 @@ import {
   batteryTypeError,
   isMock,
   isNative,
+  labStage,
 } from "../modules/batteryApi";
 import { BatteryTypeModel } from "../components/BatteryTypeModel";
 import { AttributesList } from "../components/AttributesList";
@@ -24,7 +26,7 @@ export function FeedPage() {
     let active = true;
     setItem(undefined);
     fail("");
-    getFeedItem(id ? Number(id) : undefined, next)
+    getFeedItem(id ? Number(id) : undefined, next, !user)
       .then((v) => {
         if (active) setItem(v);
       })
@@ -34,12 +36,12 @@ export function FeedPage() {
     return () => {
       active = false;
     };
-  }, [id, next, step]);
+  }, [id, next, step, user?.id]);
   useEffect(() => {
-    if (!item?.id || isMock || isNative) return;
+    if (!item?.id || item.offlineMock || isMock || isNative || labStage < 8) return;
     let active = true;
     const timer = setInterval(() => {
-      getFeedItem(item.id, false)
+      getFeedItem(item.id, false, !user)
         .then((v) => {
           if (active) setItem((old) => (v ? { ...old, ...v } : old));
         })
@@ -51,7 +53,7 @@ export function FeedPage() {
       active = false;
       clearInterval(timer);
     };
-  }, [item?.id]);
+  }, [item?.id, item?.offlineMock, user?.id]);
   async function like() {
     if (!item) return;
     try {
@@ -76,11 +78,12 @@ export function FeedPage() {
         <p>Нет опубликованных аккумуляторов</p>
       ) : (
         <>
-          <BatteryTypeModel
+          {item.offlineMock && !isMock && <p role="status">Сервер недоступен. Демонстрационные данные: только просмотр.</p>}
+          {labStage >= 8 ? <BatteryTypeModel
             url={item.modelUrl}
             x={item.rotationX}
             y={item.rotationY}
-          />
+          /> : <video controls autoPlay muted loop playsInline src={item.videoUrl || `${import.meta.env.BASE_URL}DefaultVideo.mp4`} />}
           <h2>{item.modelName}</h2>
           <p>{item.shortDescription}</p>
           <p>
@@ -89,14 +92,24 @@ export function FeedPage() {
           <AttributesList attributes={item.attributes} />
           {!isNative && (
             <>
-              <button disabled={!user || isMock} onClick={() => void like()}>
+              <button disabled={!user || isMock || item.offlineMock} onClick={() => void like()}>
                 {item.isLiked ? "Убрать лайк" : "Поставить лайк"} ♥{" "}
                 {item.likesCount}
               </button>
               <button
-                onClick={() =>
-                  navigate("/battery_type/feed?next=true&step=" + Date.now())
-                }
+                onClick={() => {
+                  if (isMock || item.offlineMock) {
+                    const index = BATTERY_TYPES_MOCK.findIndex(
+                      (card) => card.id === item.id,
+                    );
+                    const next =
+                      BATTERY_TYPES_MOCK[
+                        (index + 1) % BATTERY_TYPES_MOCK.length
+                      ];
+                    if (next) navigate("/battery_type/feed/" + next.id);
+                  } else
+                    navigate("/battery_type/feed?next=true&step=" + Date.now());
+                }}
               >
                 Далее
               </button>

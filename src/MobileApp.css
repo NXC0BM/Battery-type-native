@@ -110,3 +110,6 @@ button:disabled {
     height: 280px;
   }
 }
+
+html[data-battery-type-stage="6"] .appShell { width: 420px; min-width: 420px; max-width: 420px; margin: auto; }
+html[data-battery-type-stage="6"] .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

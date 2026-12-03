@@ -3,3 +3,5 @@ dist/
 src-tauri/target/
 *.log
 release*/
+
+battery_type-api.txt

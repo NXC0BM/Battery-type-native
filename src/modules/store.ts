@@ -7,8 +7,8 @@ import {
 import { getBatteryTypePage } from "./batteryApi";
 export const loadBatteryTypePage = createAsyncThunk(
   "battery_type/loadPage",
-  ({ min, page }: { min: number; page: number }) =>
-    getBatteryTypePage(min, page),
+  ({ min, page }: { min: number; page: number }, { getState }) =>
+    getBatteryTypePage(min, page, 24, !(getState() as { battery_type: { user: unknown } }).battery_type.user),
 );
 import { useDispatch, useSelector } from "react-redux";
 const slice = createSlice({
